@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F7F5F0">
+  <title>Der Wohnungs-TÜV | immobilien contor hasbargen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --gold: #B8935A;
+      --gold-dark: #8F7042;
+      --ink: #282724;
+      --brown: #6B4F2A;
+      --muted: #77736D;
+      --warm: #F7F5F0;
+      --line: #E5DED3;
+      --white: #FFFFFF;
+      --green: #2C6B4B;
+      --red: #9A4141;
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    button, input, textarea { font: inherit; }
+    .shell { width: min(100% - 40px, 1040px); margin: 0 auto; }
+    .topbar {
+      min-height: 94px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+    .brand img { display: block; width: 66px; height: 66px; object-fit: contain; background: var(--white); }
+    .brand-copy { color: var(--brown); font-size: 12px; line-height: 1.45; letter-spacing: .04em; }
+    .brand-copy strong { display: block; font-size: 13px; font-weight: 600; }
+    .top-note { color: var(--muted); font-size: 12px; text-align: right; }
+    main { padding: 46px 0 64px; }
+    .intro { max-width: 740px; margin: 0 auto 30px; text-align: center; }
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--gold-dark);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    h1, h2, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 14px;
+      color: var(--brown);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: clamp(42px, 7vw, 66px);
+      font-weight: 600;
+      letter-spacing: -.035em;
+      line-height: .98;
+      text-wrap: balance;
+    }
+    .intro-copy { max-width: 610px; margin: 0 auto; color: #504D47; font-size: 16px; text-wrap: pretty; }
+    .property-line {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+      gap: 5px 9px;
+      margin-top: 23px;
+      padding: 9px 16px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.62);
+      color: var(--brown);
+      font-size: 13px;
+    }
+    .property-label { color: var(--muted); font-size: 11px; letter-spacing: .11em; text-transform: uppercase; }
+    .property-title { font-weight: 600; }
+    .property-location { color: var(--muted); }
+    .form-panel {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: clamp(22px, 5vw, 42px);
+      border: 1px solid var(--line);
+      background: var(--white);
+    }
+    .form-heading { margin-bottom: 24px; }
+    h2 {
+      margin-bottom: 5px;
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .helper { margin-bottom: 0; color: var(--muted); font-size: 13px; }
+    fieldset { margin: 0; padding: 0; border: 0; }
+    legend { margin-bottom: 13px; color: var(--ink); font-size: 14px; font-weight: 600; }
+    .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .choice { position: relative; display: block; cursor: pointer; }
+    .choice input { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+    .choice span {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: #4B4842;
+      font-size: 13px;
+      line-height: 1.45;
+      transition: border-color .16s ease, background-color .16s ease;
+    }
+    .choice:hover span { border-color: var(--gold); }
+    .choice input:checked + span { border-color: var(--gold); background: #FBF8F2; color: var(--brown); box-shadow: inset 3px 0 0 var(--gold); }
+    .choice input:focus-visible + span { outline: 3px solid rgba(184,147,90,.32); outline-offset: 2px; }
+    .field { margin-top: 23px; }
+    .field label { display: block; margin-bottom: 7px; color: var(--ink); font-size: 13px; font-weight: 600; }
+    .required { color: var(--gold-dark); }
+    input[type="email"], textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 0;
+      background: var(--white);
+      color: var(--ink);
+      outline: none;
+    }
+    input[type="email"] { min-height: 48px; padding: 11px 13px; }
+    textarea { min-height: 96px; padding: 12px 13px; resize: vertical; }
+    input[type="email"]:focus, textarea:focus { border-color: var(--gold-dark); box-shadow: 0 0 0 2px rgba(184,147,90,.16); }
+    .field-help { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+    .submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 26px; }
+    .submit-button {
+      min-height: 48px;
+      padding: 12px 20px;
+      border: 1px solid var(--gold);
+      border-radius: 0;
+      background: var(--gold);
+      color: var(--white);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color .16s ease, border-color .16s ease;
+    }
+    .submit-button:hover { border-color: var(--gold-dark); background: var(--gold-dark); }
+    .submit-button:focus-visible { outline: 3px solid rgba(184,147,90,.35); outline-offset: 3px; }
+    .send-note { max-width: 350px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .status {
+      display: none;
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-left: 3px solid var(--gold);
+      background: var(--warm);
+      color: var(--brown);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .status.is-visible { display: block; }
+    .closing { margin: 24px auto 0; color: var(--muted); font-size: 12px; text-align: center; }
+    .closing span { color: var(--brown); font-weight: 600; }
+
+    .property-card {
+      width: min(100%, 760px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+      align-items: center;
+      gap: 24px;
+      margin: 0 auto 22px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: var(--white);
+    }
+    .property-visual { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 8px; background: #EEE8DD; }
+    .property-image { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .property-image[hidden] { display: none; }
+    .image-fallback { width: 100%; height: 100%; display: grid; place-items: center; color: var(--brown); font-family: 'EB Garamond', Georgia, serif; font-size: 22px; text-align: center; }
+    .image-fallback[hidden] { display: none; }
+    .property-info { min-width: 0; padding: 8px 10px 8px 0; }
+    .property-info .eyebrow { margin-bottom: 6px; }
+    .property-info h2 { margin: 0 0 12px; color: var(--brown); font-family: 'EB Garamond', Georgia, serif; font-size: clamp(25px, 3.2vw, 36px); font-weight: 600; line-height: 1.05; overflow-wrap: anywhere; }
+    .property-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .data-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 4px 9px; border: 1px solid var(--line); background: var(--warm); color: #504D47; font-size: 11px; line-height: 1.3; }
+    .data-chip[hidden] { display: none; }
+    .object-number { margin: 10px 0 0; color: var(--muted); font-size: 10px; }
+    .object-number[hidden] { display: none; }
+    .form-panel { width: min(100%, 760px); }
+    .form-heading { margin-bottom: 16px; }
+    .form-heading .eyebrow { margin-bottom: 5px; }
+    .choices { grid-template-columns: 1fr; gap: 8px; }
+    .choice > span { min-height: 62px; gap: 12px; padding: 13px 15px; font-size: 14px; }
+    .choice-emoji { flex: 0 0 28px; font-size: 23px; font-weight: 400; line-height: 1; }
+    .choice-primary > span { border-color: var(--gold); background: #F7F1E7; color: var(--brown); }
+    .choice-primary input:checked + span { border-color: var(--gold-dark); background: var(--gold); color: #282724; box-shadow: inset 4px 0 0 var(--gold-dark); }
+    .choice:not(.choice-primary) input:checked + span { background: #FBF8F2; color: var(--brown); }
+    .email-row[hidden], .note-field[hidden], #followups[hidden] { display: none; }
+    .email-row { margin-top: 20px; }
+    .followups { margin-top: 22px; padding-top: 19px; border-top: 1px solid var(--line); }
+    .followup-panel[hidden] { display: none; }
+    .followup-panel fieldset + .field { margin-top: 18px; }
+    .followup-panel legend { margin-bottom: 10px; }
+    .followup-panel .field-help { margin: -4px 0 10px; }
+    .chip-options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip-option { position: relative; display: inline-flex; cursor: pointer; }
+    .chip-option input { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
+    .chip-option span { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 12px; border: 1px solid var(--line); background: var(--white); color: #4B4842; font-size: 12px; line-height: 1.25; transition: background-color .16s ease, border-color .16s ease; }
+    .chip-option:hover span { border-color: var(--gold); }
+    .chip-option input:checked + span { border-color: var(--gold-dark); background: #F3EADD; color: var(--brown); }
+    .chip-option input:focus-visible + span { outline: 3px solid rgba(184,147,90,.32); outline-offset: 2px; }
+    .number-input { display: flex; align-items: center; gap: 10px; }
+    .number-input input { max-width: 180px; }
+    .number-input span { color: var(--muted); font-size: 13px; }
+    .compact-field { margin-top: 18px; }
+    .note-field { margin-top: 20px; }
+    .submit-row { margin-top: 24px; }
+    .submit-button { color: #282724; font-weight: 700; }
+    .privacy-note { margin: 12px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .privacy-note a { color: var(--brown); text-decoration: underline; text-underline-offset: 2px; }
+    .privacy-note a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .error-status:not([hidden]) { display: block; border-left-color: var(--red); color: #6E3434; }
+    .thank-you { padding: 20px 0 4px; }
+    .thank-you[hidden] { display: none; }
+    .thank-you h2 { max-width: 560px; margin-bottom: 8px; color: var(--brown); font-family: 'EB Garamond', Georgia, serif; font-size: clamp(28px, 5vw, 42px); line-height: 1.05; }
+    .thank-you p:last-child { margin-bottom: 0; color: #504D47; }
+
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 28px, 1040px); }
+      .topbar { min-height: 78px; }
+      .brand { gap: 10px; }
+      .brand img { width: 52px; height: 52px; }
+      .brand-copy { font-size: 11px; }
+      .brand-copy strong { font-size: 12px; }
+      .top-note { max-width: 104px; font-size: 10px; line-height: 1.4; }
+      main { padding: 34px 0 44px; }
+      .intro { margin-bottom: 24px; }
+      .intro-copy { font-size: 14px; }
+      .choices { grid-template-columns: 1fr; gap: 8px; }
+      .choice span { min-height: 48px; }
+      .submit-row { align-items: stretch; }
+      .submit-button { width: 100%; }
+      .send-note { max-width: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+    /* Ruhiger, redaktioneller Aufbau */
+    main { padding: clamp(30px, 5vw, 56px) 0 64px; }
+    .shell { width: min(100% - 40px, 860px); }
+    .property-card {
+      display: block;
+      margin: 0 auto clamp(34px, 5vw, 48px);
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    .property-visual { border-radius: 0; background: #EEE8DD; }
+    .image-fallback { font-family: 'Montserrat', Arial, sans-serif; font-size: 15px; font-weight: 500; }
+    .property-info { padding: 18px 0 0; }
+    .property-info h2 {
+      max-width: 700px;
+      margin-bottom: 10px;
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 600;
+      letter-spacing: -.035em;
+      line-height: 1.2;
+    }
+    .property-chips { gap: 5px 16px; }
+    .data-chip { min-height: 0; padding: 0; border: 0; background: transparent; color: #504D47; font-size: 12px; }
+    .object-number { margin-top: 8px; font-size: 10px; letter-spacing: .04em; }
+    .intro { max-width: 760px; margin: 0 auto 38px; text-align: left; }
+    h1 {
+      margin-bottom: 12px;
+      color: var(--brown);
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-size: clamp(38px, 6vw, 58px);
+      font-weight: 700;
+      letter-spacing: -.055em;
+      line-height: 1.02;
+    }
+    .intro-copy { max-width: 620px; margin: 0; color: #504D47; font-size: 15px; line-height: 1.65; }
+    .form-panel { width: min(100%, 760px); margin: 0 auto; padding: 0; border: 0; background: transparent; }
+    .form-heading { margin-bottom: 19px; }
+    .form-heading .eyebrow { margin-bottom: 7px; }
+    .form-heading h2 { margin: 0 0 5px; color: var(--brown); font-size: clamp(21px, 3vw, 27px); font-weight: 600; letter-spacing: -.035em; }
+    .helper { max-width: 600px; font-size: 13px; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 30px; row-gap: 0; }
+    .choice { border-top: 1px solid var(--line); }
+    .choice > span {
+      min-height: 58px;
+      display: grid;
+      grid-template-columns: 2ch minmax(0, 1fr);
+      align-items: baseline;
+      gap: 12px;
+      padding: 15px 2px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: #4B4842;
+      font-size: 13px;
+      line-height: 1.5;
+      transition: border-color .16s ease, color .16s ease;
+    }
+    .choice > span > span { min-height: 0; display: block; padding: 0; border: 0; background: transparent; }
+    .choice .choice-index { color: var(--gold-dark); font-size: 10px; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+    .choice .choice-text { color: inherit; }
+    .choice-primary .choice-text { font-weight: 600; }
+    .choice:hover > span { border-bottom-color: var(--gold); color: var(--brown); }
+    .choice input:checked + span { border-bottom: 2px solid var(--gold); background: transparent; color: var(--brown); box-shadow: none; }
+    .choice input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .choices-note { max-width: 570px; margin: 15px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .branch-intro { margin: 25px 0 21px; padding-left: 15px; border-left: 2px solid var(--gold); }
+    .branch-intro .eyebrow { margin-bottom: 4px; }
+    .branch-copy { max-width: 620px; margin: 0; color: #504D47; font-size: 13px; line-height: 1.6; }
+    .followups { margin-top: 0; padding-top: 0; border-top: 0; }
+    .followup-panel legend { margin-bottom: 9px; }
+    .chip-options { gap: 4px 16px; }
+    .chip-option span {
+      min-height: 42px;
+      justify-content: flex-start;
+      padding: 8px 2px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: #4B4842;
+      font-size: 13px;
+      transition: border-color .16s ease, color .16s ease;
+    }
+    .chip-option:hover span { border-bottom-color: var(--gold); }
+    .chip-option input:checked + span { border-bottom: 2px solid var(--gold); background: transparent; color: var(--brown); }
+    .chip-option input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .submit-row { margin-top: 27px; }
+    .submit-button {
+      width: auto;
+      min-height: 44px;
+      padding: 8px 1px;
+      border: 0;
+      border-bottom: 2px solid var(--gold);
+      background: transparent;
+      color: var(--brown);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .submit-button:hover { border-color: var(--gold-dark); background: transparent; color: var(--gold-dark); }
+    .submit-button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+    .privacy-note { max-width: 620px; }
+    .thank-you h2 { font-family: 'Montserrat', Arial, sans-serif; font-size: 22px; letter-spacing: -.025em; }
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 32px, 860px); }
+      main { padding-top: 28px; }
+      .property-card { margin-bottom: 31px; }
+      .property-info { padding-top: 14px; }
+      .intro { margin-bottom: 31px; }
+      .choices { grid-template-columns: 1fr; }
+      .choice > span { min-height: 50px; }
+      .submit-button { width: auto; }
+    }
+    /* Grössere, gut lesbare Auswahlflächen und klare Hauptaktion */
+    .property-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .data-chip {
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: #282724;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .choice { border: 0; cursor: pointer; }
+    .choice > span {
+      min-height: 78px;
+      grid-template-columns: 2ch minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: #282724;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.45;
+      transition: border-color .16s ease, background-color .16s ease;
+    }
+    .choice > span > span { min-height: 0; display: block; padding: 0; border: 0; background: transparent; }
+    .choice .choice-index { color: var(--gold-dark); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .choice .choice-text { color: inherit; }
+    .choice-primary { grid-column: 1 / -1; }
+    .choice-primary > span { border-color: var(--gold); background: #F3EADD; color: #282724; }
+    .choice:hover > span { border-color: var(--gold); background: #FBF8F2; color: #282724; }
+    .choice-primary:hover > span { background: #EFE2D0; }
+    .choice input:checked + span { border: 2px solid var(--gold-dark); background: var(--warm); color: #282724; box-shadow: inset 4px 0 0 var(--gold); }
+    .choice-primary input:checked + span { background: #EDE0CD; }
+    .choice input:focus-visible + span { outline: 3px solid rgba(184,147,90,.32); outline-offset: 3px; }
+    .choices-note { margin-top: 18px; font-size: 13px; }
+    .submit-row { display: block; margin-top: 28px; }
+    .submit-button {
+      display: block;
+      width: 100%;
+      min-height: 56px;
+      padding: 16px 22px;
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: #282724;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .submit-button:hover { border-color: var(--gold-dark); background: var(--gold-dark); color: var(--white); }
+    .submit-button:disabled { opacity: .6; cursor: not-allowed; }
+    .price-estimate-field { margin-top: 14px; }
+    .price-estimate-field label { margin-bottom: 8px; font-size: 15px; }
+    .price-estimate-field .number-input { width: 100%; max-width: 100%; gap: 12px; }
+    .price-estimate-field .number-input input {
+      width: 100%;
+      max-width: none;
+      min-height: 54px;
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-radius: 0;
+      background: var(--white);
+      color: var(--ink);
+      font: inherit;
+      outline: none;
+    }
+    .price-estimate-field .number-input input:focus { border-color: var(--gold-dark); box-shadow: 0 0 0 2px rgba(184,147,90,.16); }
+    .price-estimate-field .number-input span { color: var(--brown); font-size: 16px; font-weight: 600; }
+    .finance-check {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      margin-top: 14px;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .finance-check input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--gold-dark); cursor: pointer; }
+    .finance-check input:focus-visible { outline: 3px solid rgba(184,147,90,.32); outline-offset: 3px; }
+    @media (max-width: 620px) {
+      .choices { grid-template-columns: 1fr; }
+      .choice-primary { grid-column: auto; }
+      .choice > span { min-height: 72px; padding: 18px 17px; font-size: 16px; }
+      .submit-button { min-height: 58px; }
+      .property-chips { gap: 7px; }
+    }
+    .branch-copy { font-size: 15px; line-height: 1.6; }
+    .followup-panel legend { font-size: 16px; }
+    .chip-options { gap: 9px; }
+    .chip-option span {
+      min-height: 48px;
+      padding: 11px 16px;
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: #282724;
+      font-size: 15px;
+      line-height: 1.35;
+      transition: border-color .16s ease, background-color .16s ease;
+    }
+    .chip-option:hover span { border-color: var(--gold); background: #FBF8F2; }
+    .chip-option input:checked + span { border-color: var(--gold-dark); border-bottom-width: 1px; background: #F3EADD; color: #282724; }
+    .chip-option input:focus-visible + span { outline: 3px solid rgba(184,147,90,.32); outline-offset: 3px; }
+    .note-field {
+      margin: 30px 0 0;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+    .note-field label { margin-bottom: 2px; color: var(--ink); font-size: 16px; font-weight: 600; }
+    .note-field .field-help { margin: 0 0 11px; font-size: 13px; }
+    .note-field textarea { min-height: 120px; padding: 15px 16px; font-size: 15px; line-height: 1.55; }
+    @media (max-width: 620px) {
+      .chip-option span { min-height: 50px; padding: 12px 15px; }
+      .note-field { margin-top: 24px; padding-top: 19px; }
+      .note-field textarea { min-height: 116px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img alt="immobilien contor hasbargen" src="data:image/webp;base64,UklGRuYDAABXRUJQVlA4INoDAACwEwCdASqMADgAPslapk8npKMiJXK9EPAZCWMAzInBtfL3OFOvpdl/tG6dO8+UcwN0r7QyyXoaDiej1jXeLv7BJ/FnwOaZUg5elQAT+d89pXct/rdqbfTs6q5WKWmekYjaAy3r2E4lNjJ86883g+ZeN1UfO6yjPtOYwA2Vf+1I27NQfyM0ZRy4PBybbsnR/hCBzKkL0cNKkKR3dCsuBKT1i0R1UotAAP76OpczLARcJ4DD7jMJig3k/cOqCQiPbQODM3jzzlMhvPDzdDTQe9QtA553EE0OClsUy8k4hmggngV31CsRc6t++iC6RTkkPOLuE7NaR6WuGakGNnvyGJ2ruzQH81VBXdnBNfNg8P+kiUzMZUp8bGJoSM2K1kZ6fdVtOTH/h2JHFCy/t7rBCB0NyUkcfjI8Bm93WHfjAUb9W47XEakvXa0CazBTbv58i9P3cpC5n7UnmdQ1DSaw1kvSCporLA/xlxNrH6s3fhhCZwa7Wi7lX6vwldsmOOXhvMOA4li0ms6/fWaBEkCLjMTmIomJ55mxQTNF6MSEBkizbPRyOxTUZmcQLv4XxIbWk4bToY5OXcRY9s9COoCnbK3ZL2WR+zGBLPVpmBPTn57gnc2pezcZ4PUnk6Lv84iGQkeXf8ZjWimv1TfFnKLNwlxRkKoz4PlHbL5tF2J6tQr0PqnQa5msWvfnXj+RuQGVehL53Z/jvJBIZvP6XjqvXxunkt7MnUR/omGvCYZIXU/WmaPbishZoqrM7oaLeMwOzr+9Uz5dkebh5vd6knNeEdYjlLpjpjOTMJxgWo9Hmd42vWb1YZeJXp1li+JVVjvTvBtRCSsA1AkSOTlduI1hJncey0aD0jPTK9BeD8AJXBEISraGCvrE+aeDLTRYV0+kHOUauRG1VS1Me7RkXLKzjqH6vCnMw+X3s8J3mvqi6nupBet4rImzexGSaDloJbMvGQ3hLS/KCBG7HvbSMeN8/g/OvrWC5xXvPpZXrIfe4P0O1VLSii24vte+iUWv3EtjSYUzcAl46Rh4Aj90pfzLfqT0tKjlbcgO7rJjvf++gY/yaFrmHxZk1dZZwKms2T/mP7grFRNfv3hO1jlSya5C6iYMMg+QYA2HB5cPr8XDJR9d1yuyVUPTP+cQDPOuBl0D/77GpXEn1xnlaK3wZGYrPJdioTNxr9vOkEnnLCldO43tQXgbrmfj12KramptMBbtAPuawrX4zY2k8VedEKXlxNqAheWkGnhPmTeT20f08mGYi9DGw2FVZPWAQ73LZQLgzarPNbTxtH//+98VxHmiL6+lXUK47r9IH8FAAA==" data-unused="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" />
+        <div class="brand-copy"><strong>immobilien contor hasbargen</strong>Usedom · Heringsdorf · Ahlbeck · Bansin</div>
+      </div>
+      <div class="top-note">Eine ehrliche Rückmeldung.<br>Ganz ohne Druck.</div>
+    </header>
+
+    <main>
+      <section class="property-card" aria-label="Immobilie aus dem Exposé">
+        <div class="property-visual">
+          <img id="property-image" class="property-image" alt="Titelbild der Immobilie" hidden>
+          <div id="property-image-fallback" class="image-fallback" aria-hidden="true"><span>Dein Exposé auf einen Blick</span></div>
+        </div>
+        <div class="property-info">
+          <p class="eyebrow">Die Immobilie aus deinem Exposé</p>
+          <h2 id="property-title">Deine Immobilie</h2>
+          <div class="property-chips" aria-label="Eckdaten">
+            <span class="data-chip" id="chip-location" hidden></span>
+            <span class="data-chip" id="chip-price" hidden></span>
+            <span class="data-chip" id="chip-rooms" hidden></span>
+            <span class="data-chip" id="chip-area" hidden></span>
+          </div>
+          <p class="object-number" id="property-number" hidden></p>
+        </div>
+      </section>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Einmal kurz ehrlich</p>
+        <h1 id="page-title">Der Wohnungs-TÜV</h1>
+        <p class="intro-copy">Du hattest Gelegenheit, dir das Exposé in Ruhe anzuschauen. Butter bei die Fische: Passt die Wohnung zu dir – oder passt sie nicht? Beides hilft mir weiter.</p>
+      </section>
+
+      <section class="form-panel" aria-labelledby="form-title">
+        <div class="form-heading">
+          <h2 id="form-title">Was passt am ehesten?</h2>
+          <p class="helper">Eine Antwort reicht. Wenn's nicht passt, ist das genauso hilfreich.</p>
+        </div>
+        <form id="feedback-form" novalidate>
+          <input type="hidden" id="object-id" name="objectId">
+          <input type="hidden" id="contact-id" name="contactId">
+          <input type="hidden" id="email-hidden" name="email">
+          <input type="hidden" id="link-token" name="linkToken">
+          <input type="hidden" id="object-number-hidden" name="objectNumber">
+
+          <fieldset class="main-question">
+            <legend class="visually-hidden">Wähle die Antwort, die am besten passt</legend>
+            <div class="choices">
+              <label class="choice choice-primary"><input type="radio" name="reason" value="interested" data-followup="interested" required><span><span class="choice-index">01</span><span class="choice-text">Ja, die möchte ich mir genauer ansehen</span></span></label>
+              <label class="choice"><input type="radio" name="reason" value="price" data-followup="price"><span><span class="choice-index">02</span><span class="choice-text">Preislich liegt sie über meinem Rahmen</span></span></label>
+              <label class="choice"><input type="radio" name="reason" value="location" data-followup="location"><span><span class="choice-index">03</span><span class="choice-text">Die Lage passt für mich nicht</span></span></label>
+              <label class="choice"><input type="radio" name="reason" value="size" data-followup="size"><span><span class="choice-index">04</span><span class="choice-text">Größe oder Grundriss passen nicht</span></span></label>
+              <label class="choice"><input type="radio" name="reason" value="condition" data-followup="condition"><span><span class="choice-index">05</span><span class="choice-text">Zustand oder Ausstattung passen nicht</span></span></label>
+              <label class="choice"><input type="radio" name="reason" value="other" data-followup="other"><span><span class="choice-index">06</span><span class="choice-text">Meine Suche hat sich verändert</span></span></label>
+              <label class="choice"><input type="radio" name="reason" value="found" data-followup="found"><span><span class="choice-index">07</span><span class="choice-text">Ich habe schon etwas Passendes gefunden</span></span></label>
+              <label class="choice"><input type="radio" name="reason" value="paused" data-followup="paused"><span><span class="choice-index">08</span><span class="choice-text">Ich pausiere meine Suche gerade</span></span></label>
+            </div>
+            <p class="choices-note">Was in keine Auswahl passt, kannst du unten ins Kommentarfeld schreiben.</p>
+          </fieldset>
+
+          <div class="field email-row" id="email-row" hidden>
+            <label for="email-visible">Deine E-Mail-Adresse <span class="required" aria-hidden="true">*</span></label>
+            <input id="email-visible" name="emailVisible" type="email" autocomplete="email" placeholder="name@beispiel.de">
+          </div>
+
+          <div class="followups" id="followups" hidden>
+            <div class="branch-intro" aria-live="polite">
+              <p class="eyebrow">Noch eine kurze Frage</p>
+              <p class="branch-copy" id="branch-copy"></p>
+            </div>
+            <section class="followup-panel" data-panel="interested" hidden>
+              <fieldset>
+                <legend>Wie geht's weiter?</legend>
+                <div class="chip-options">
+                  <label class="chip-option"><input type="radio" name="nextStep" value="Besichtigung"><span>Besichtigung</span></label>
+                  <label class="chip-option"><input type="radio" name="nextStep" value="Rückruf"><span>Rückruf</span></label>
+                  <label class="chip-option"><input type="radio" name="nextStep" value="Mehr Unterlagen"><span>Mehr Unterlagen</span></label>
+                </div>
+              </fieldset>
+              <div class="field">
+                <label for="phone">Telefonnummer, wenn du lieber angerufen werden möchtest</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="Optional">
+              </div>
+            </section>
+
+            <section class="followup-panel" data-panel="price" hidden>
+              <fieldset>
+                <legend>Wo liegt dein Rahmen?</legend>
+                <p class="field-help">Eine grobe Einschätzung reicht. Wir rechnen nicht auf den letzten Euro nach.</p>
+                <div class="field price-estimate-field">
+                  <label for="estimated-value">Was wäre sie dir wert?</label>
+                  <div class="number-input"><input id="estimated-value" name="estimatedValue" type="number" min="0" step="1000" inputmode="numeric" placeholder="z. B. 385000"><span aria-hidden="true">€</span></div>
+                </div>
+                <label class="finance-check" for="financing-confirmed"><input id="financing-confirmed" name="financingConfirmed" type="checkbox" value="true"><span>Finanzierung geklärt</span></label>
+              </fieldset>
+            </section>
+
+            <section class="followup-panel" data-panel="location" hidden>
+              <fieldset>
+                <legend>Welche Ecke auf Usedom passt für dich?</legend>
+                <p class="field-help">Andere Ecke im Kopf? Schreib's einfach unten ins Kommentarfeld.</p>
+                <div class="chip-options">
+                  <label class="chip-option"><input type="checkbox" name="areas" value="Ahlbeck"><span>Ahlbeck</span></label>
+                  <label class="chip-option"><input type="checkbox" name="areas" value="Heringsdorf"><span>Heringsdorf</span></label>
+                  <label class="chip-option"><input type="checkbox" name="areas" value="Bansin"><span>Bansin</span></label>
+                  <label class="chip-option"><input type="checkbox" name="areas" value="Hinterland"><span>Hinterland</span></label>
+                  <label class="chip-option"><input type="checkbox" name="areas" value="Inselnorden"><span>Inselnorden</span></label>
+                </div>
+              </fieldset>
+            </section>
+
+            <section class="followup-panel" data-panel="size" hidden>
+              <fieldset>
+                <legend>Wie viele Zimmer brauchst du ungefähr?</legend>
+                <div class="chip-options">
+                  <label class="chip-option"><input type="radio" name="roomsWanted" value="1"><span>1</span></label>
+                  <label class="chip-option"><input type="radio" name="roomsWanted" value="2"><span>2</span></label>
+                  <label class="chip-option"><input type="radio" name="roomsWanted" value="3"><span>3</span></label>
+                  <label class="chip-option"><input type="radio" name="roomsWanted" value="4"><span>4</span></label>
+                  <label class="chip-option"><input type="radio" name="roomsWanted" value="5+"><span>5+</span></label>
+                </div>
+              </fieldset>
+              <div class="field compact-field">
+                <label for="area-wanted">Wohnfläche ungefähr</label>
+                <div class="number-input"><input id="area-wanted" name="areaWanted" type="number" min="20" max="500" step="5" placeholder="z. B. 80"><span>m²</span></div>
+              </div>
+            </section>
+
+            <section class="followup-panel" data-panel="condition" hidden>
+              <fieldset>
+                <legend>Was ist dir wichtig?</legend>
+                <div class="chip-options">
+                  <label class="chip-option"><input type="checkbox" name="features" value="Renoviert"><span>Renoviert</span></label>
+                  <label class="chip-option"><input type="checkbox" name="features" value="Balkon/Terrasse"><span>Balkon / Terrasse</span></label>
+                  <label class="chip-option"><input type="checkbox" name="features" value="Aufzug"><span>Aufzug</span></label>
+                  <label class="chip-option"><input type="checkbox" name="features" value="Stellplatz"><span>Stellplatz</span></label>
+                </div>
+              </fieldset>
+            </section>
+
+            <section class="followup-panel" data-panel="other" hidden>
+              <fieldset>
+                <legend>Was suchst du jetzt?</legend>
+                <div class="chip-options">
+                  <label class="chip-option"><input type="radio" name="objectTypeWanted" value="Wohnung"><span>Wohnung</span></label>
+                  <label class="chip-option"><input type="radio" name="objectTypeWanted" value="Haus"><span>Haus</span></label>
+                  <label class="chip-option"><input type="radio" name="objectTypeWanted" value="Grundstück"><span>Grundstück</span></label>
+                  <label class="chip-option"><input type="radio" name="objectTypeWanted" value="Ferienimmobilie"><span>Ferienimmobilie</span></label>
+                </div>
+              </fieldset>
+            </section>
+
+            <section class="followup-panel" data-panel="found" hidden>
+              <fieldset>
+                <legend>Sollen wir dich aus unserem Verteiler nehmen?</legend>
+                <div class="chip-options">
+                  <label class="chip-option"><input type="radio" name="removeFromList" value="Ja" required><span>Ja</span></label>
+                  <label class="chip-option"><input type="radio" name="removeFromList" value="Nein" required><span>Nein</span></label>
+                </div>
+              </fieldset>
+            </section>
+
+            <section class="followup-panel" data-panel="paused" hidden>
+              <fieldset>
+                <legend>Sollen wir uns in sechs Monaten nochmal melden?</legend>
+                <div class="chip-options">
+                  <label class="chip-option"><input type="radio" name="remindInSixMonths" value="Ja" required><span>Ja, gern</span></label>
+                  <label class="chip-option"><input type="radio" name="remindInSixMonths" value="Nein" required><span>Nein, danke</span></label>
+                </div>
+              </fieldset>
+            </section>
+          </div>
+
+          <div class="field note-field" id="note-field">
+            <label for="note">Noch etwas auf dem Herzen?</label>
+            <p class="field-help">Optional. Butter bei die Fische – ein Stichwort reicht.</p>
+            <textarea id="note" name="note" rows="3" placeholder="Was möchtest du mir noch mitgeben?"></textarea>
+          </div>
+
+          <div class="submit-row">
+            <button class="submit-button" type="submit">Rückmeldung senden</button>
+          </div>
+          <p class="privacy-note">Mit dem Absenden verwenden wir deine Angaben, um auf deine Rückmeldung zu reagieren und deine Suche besser einzuordnen. <a href="/datenschutz/">Datenschutzhinweise</a>.</p>
+          <p class="status error-status" id="submit-status" role="status" aria-live="polite" hidden></p>
+        </form>
+        <section class="thank-you" id="thank-you" aria-live="polite" hidden>
+          <p class="eyebrow">Alles klar</p>
+          <h2>Danke. Die Wohnung nimmt's sportlich.</h2>
+          <p>Wir melden uns – aber nur, wenn's sich lohnt.</p>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const get = (...keys) => {
+        for (const key of keys) {
+          const value = (params.get(key) || '').trim();
+          if (value) return value;
+        }
+        return '';
+      };
+      const objectId = get('obj', 'objectId');
+      const contactId = get('contact', 'contactId');
+      const emailFromLink = get('email');
+      const propertyName = get('name', 'titel') || 'Deine Immobilie';
+      const propertyLocation = get('lage', 'ort');
+      const propertyPrice = get('price', 'preis', 'kaufpreis');
+      const propertyRooms = get('rooms', 'zimmer');
+      const propertyArea = get('area', 'wohnflaeche', 'flaeche', 'qm');
+      const publicObjectNumber = get('nr', 'objnr');
+      const imageUrl = get('img', 'image', 'bild', 'titelbild');
+      const token = get('token');
+
+      const setChip = (id, value) => {
+        const element = document.getElementById(id);
+        if (!element || !value) return;
+        element.textContent = value;
+        element.hidden = false;
+      };
+      const parseAmount = (value) => {
+        if (!value) return NaN;
+        const normalized = value.replace(/[^0-9,.-]/g, '').replace(/\./g, '').replace(',', '.');
+        return Number(normalized);
+      };
+      const titleEl = document.getElementById('property-title');
+      titleEl.textContent = propertyName;
+      if (propertyLocation) setChip('chip-location', propertyLocation);
+      const priceValue = parseAmount(propertyPrice);
+      if (Number.isFinite(priceValue) && priceValue > 0) {
+        setChip('chip-price', new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(priceValue));
+      }
+      if (propertyRooms) setChip('chip-rooms', propertyRooms + (propertyRooms.toLowerCase().includes('zimmer') ? '' : ' Zimmer'));
+      if (propertyArea) setChip('chip-area', propertyArea + (propertyArea.toLowerCase().includes('m') ? '' : ' m²'));
+      if (publicObjectNumber) {
+        const number = document.getElementById('property-number');
+        number.textContent = 'Objektnummer ' + publicObjectNumber;
+        number.hidden = false;
+        document.getElementById('object-number-hidden').value = publicObjectNumber;
+      }
+      document.getElementById('object-id').value = objectId;
+      document.getElementById('contact-id').value = contactId;
+      document.getElementById('link-token').value = token;
+      document.title = (propertyName !== 'Deine Immobilie' ? propertyName + ' – ' : '') + 'Der Wohnungs-TÜV | immobilien contor hasbargen';
+
+      const image = document.getElementById('property-image');
+      const imageFallback = document.getElementById('property-image-fallback');
+      if (imageUrl) {
+        try {
+          const parsed = new URL(imageUrl, window.location.origin);
+          if (parsed.protocol === 'https:' || parsed.origin === window.location.origin) {
+            image.src = parsed.href;
+            image.hidden = false;
+            imageFallback.hidden = true;
+            image.addEventListener('error', () => {
+              image.hidden = true;
+              imageFallback.hidden = false;
+            }, { once: true });
+          }
+        } catch (_) { /* Keep the neutral image fallback. */ }
+      }
+
+      const emailHidden = document.getElementById('email-hidden');
+      const emailRow = document.getElementById('email-row');
+      const emailVisible = document.getElementById('email-visible');
+      emailHidden.value = emailFromLink;
+      if (!emailFromLink) {
+        emailRow.hidden = false;
+        emailVisible.required = true;
+      }
+
+
+      const form = document.getElementById('feedback-form');
+      const followups = document.getElementById('followups');
+      const noteField = document.getElementById('note-field');
+      const panels = [...document.querySelectorAll('.followup-panel')];
+      const branchCopy = document.getElementById('branch-copy');
+      const branchMessages = {
+        interested: 'Klingt gut. Dann finden wir jetzt den passenden nächsten Schritt.',
+        price: 'Fairer Hinweis. So kann ich beim nächsten Vorschlag besser auf deinen Rahmen achten.',
+        location: 'Von den Kaiserbädern übers Hinterland bis in den Inselnorden: Wo zieht es dich hin?',
+        size: 'Ein schöner Grundriss hilft wenig, wenn Zimmer fehlen. Schauen wir kurz auf deinen Bedarf.',
+        condition: 'Alles klar. Dann merke ich mir, worauf es dir bei Zustand und Ausstattung ankommt.',
+        other: 'Kein Problem. Dann sortieren wir deine Suche einmal neu.',
+        found: 'Glückwunsch. Das ist die angenehmste Absage, die ich bekommen kann.',
+        paused: 'Alles gut. Eine Suchpause gehört dazu. Ich frage nur kurz, ob ich mich später wieder melden darf.'
+      };
+      const setPanel = (reason) => {
+        panels.forEach((panel) => {
+          const active = panel.dataset.panel === reason;
+          panel.hidden = !active;
+          panel.querySelectorAll('input, select, textarea').forEach((control) => { control.disabled = !active; });
+        });
+        branchCopy.textContent = branchMessages[reason] || '';
+        followups.hidden = !reason;
+        noteField.hidden = !reason;
+      };
+      panels.forEach((panel) => panel.querySelectorAll('input, select, textarea').forEach((control) => { control.disabled = true; }));
+      document.querySelectorAll('input[name="reason"]').forEach((radio) => {
+        radio.addEventListener('change', () => setPanel(radio.dataset.followup));
+      });
+
+      document.querySelectorAll('input[data-exclusive="true"]').forEach((exclusive) => {
+        exclusive.addEventListener('change', () => {
+          const group = exclusive.name;
+          const peers = [...document.querySelectorAll('input[type="checkbox"][name="' + group + '"]')].filter((input) => input !== exclusive);
+          if (exclusive.checked) peers.forEach((input) => { input.checked = false; });
+          else if (peers.some((input) => input.checked)) exclusive.checked = false;
+        });
+      });
+      document.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+        if (checkbox.dataset.exclusive === 'true') return;
+        checkbox.addEventListener('change', () => {
+          const group = checkbox.name;
+          const exclusive = document.querySelector('input[type="checkbox"][name="' + group + '"][data-exclusive="true"]');
+          if (checkbox.checked && exclusive) exclusive.checked = false;
+        });
+      });
+
+      const status = document.getElementById('submit-status');
+      const thanks = document.getElementById('thank-you');
+      const FORM_ENDPOINT = '';
+      const values = (name) => [...form.querySelectorAll('input[name="' + name + '"]:checked')].map((input) => input.value);
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        status.hidden = true;
+        if (!form.reportValidity()) return;
+        if (!FORM_ENDPOINT) {
+          status.textContent = 'Das hat gerade nicht geklappt. Antworte einfach direkt auf die Exposé-Mail – dann kommt deine Rückmeldung sicher an.';
+          status.hidden = false;
+          status.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
+        const submitButton = form.querySelector('.submit-button');
+        submitButton.disabled = true;
+        const payload = {
+          objectId,
+          contactId,
+          email: emailFromLink || emailVisible.value.trim(),
+          linkToken: token,
+          objectNumber: publicObjectNumber,
+          propertyName,
+          reason: form.querySelector('input[name="reason"]:checked')?.value || '',
+          nextStep: form.querySelector('input[name="nextStep"]:checked')?.value || '',
+          phone: document.getElementById('phone').value.trim(),
+          estimatedValue: document.getElementById('estimated-value').value,
+          financingConfirmed: document.getElementById('financing-confirmed').checked,
+          locations: values('areas'),
+          roomsWanted: form.querySelector('input[name="roomsWanted"]:checked')?.value || '',
+          areaWanted: document.getElementById('area-wanted').value,
+          features: values('features'),
+          objectTypeWanted: form.querySelector('input[name="objectTypeWanted"]:checked')?.value || '',
+          removeFromList: form.querySelector('input[name="removeFromList"]:checked')?.value || '',
+          remindInSixMonths: form.querySelector('input[name="remindInSixMonths"]:checked')?.value || '',
+          note: document.getElementById('note').value.trim()
+        };
+        try {
+          const response = await fetch(FORM_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error('Submission failed');
+          const result = await response.json();
+          if (!result || result.ok !== true) throw new Error('Submission not confirmed');
+          form.hidden = true;
+          thanks.hidden = false;
+          thanks.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch (_) {
+          status.textContent = 'Das hat gerade nicht geklappt. Antworte einfach direkt auf die Exposé-Mail – dann kommt deine Rückmeldung sicher an.';
+          status.hidden = false;
+          status.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
