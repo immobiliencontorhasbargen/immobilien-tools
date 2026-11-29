@@ -654,7 +654,6 @@
                   <label class="chip-option"><input type="radio" name="objectTypeWanted" value="Wohnung"><span>Wohnung</span></label>
                   <label class="chip-option"><input type="radio" name="objectTypeWanted" value="Haus"><span>Haus</span></label>
                   <label class="chip-option"><input type="radio" name="objectTypeWanted" value="Grundstück"><span>Grundstück</span></label>
-                  <label class="chip-option"><input type="radio" name="objectTypeWanted" value="Ferienimmobilie"><span>Ferienimmobilie</span></label>
                 </div>
               </fieldset>
             </section>
@@ -747,9 +746,10 @@
       const estimatedValueMin = document.getElementById('estimated-value-min');
       const estimatedValueMax = document.getElementById('estimated-value-max');
       if (Number.isFinite(priceValue) && priceValue > 0) {
-        const minEstimate = Math.floor(priceValue * 0.7 / 1000) * 1000;
-        const maxEstimate = Math.ceil(priceValue * 1.3 / 1000) * 1000;
-        const initialEstimate = Math.max(minEstimate, Math.min(maxEstimate, Math.round(priceValue / 1000) * 1000));
+        const maxEstimate = Math.round(priceValue);
+        const priceRemainder = maxEstimate % 1000;
+        const minEstimate = Math.min(maxEstimate, Math.ceil(maxEstimate * 0.7 / 1000) * 1000 + priceRemainder);
+        const initialEstimate = maxEstimate;
         estimatedValueInput.min = String(minEstimate);
         estimatedValueInput.max = String(maxEstimate);
         estimatedValueInput.value = String(initialEstimate);
