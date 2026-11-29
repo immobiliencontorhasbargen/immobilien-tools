@@ -448,6 +448,10 @@
     }
     .price-estimate-field .number-input input:focus { border-color: var(--gold-dark); box-shadow: 0 0 0 2px rgba(184,147,90,.16); }
     .price-estimate-field .number-input span { color: var(--brown); font-size: 16px; font-weight: 600; }
+    .price-slider-value { display: block; margin: 0 0 8px; color: var(--brown); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .price-slider { display: block; width: 100%; min-height: 34px; margin: 3px 0; accent-color: var(--gold-dark); cursor: pointer; }
+    .price-slider:focus-visible { outline: 3px solid rgba(184,147,90,.32); outline-offset: 3px; }
+    .price-slider-ends { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
     .finance-check {
       display: flex;
       align-items: center;
@@ -592,7 +596,9 @@
                 <p class="field-help">Eine grobe Einschätzung reicht. Wir rechnen nicht auf den letzten Euro nach.</p>
                 <div class="field price-estimate-field">
                   <label for="estimated-value">Was wäre sie dir wert?</label>
-                  <div class="number-input"><input id="estimated-value" name="estimatedValue" type="number" min="0" step="1000" inputmode="numeric" placeholder="z. B. 385000"><span aria-hidden="true">€</span></div>
+                  <output class="price-slider-value" id="estimated-value-output" for="estimated-value"></output>
+                  <input class="price-slider" id="estimated-value" name="estimatedValue" type="range" min="0" max="1000000" step="1000" value="500000" aria-describedby="estimated-value-ends">
+                  <div class="price-slider-ends" id="estimated-value-ends"><span id="estimated-value-min"></span><span id="estimated-value-max"></span></div>
                 </div>
                 <label class="finance-check" for="financing-confirmed"><input id="financing-confirmed" name="financingConfirmed" type="checkbox" value="true"><span>Finanzierung geklärt</span></label>
               </fieldset>
@@ -732,9 +738,36 @@
       titleEl.textContent = propertyName;
       if (propertyLocation) setChip('chip-location', propertyLocation);
       const priceValue = parseAmount(propertyPrice);
+      const currencyFormatter = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
       if (Number.isFinite(priceValue) && priceValue > 0) {
-        setChip('chip-price', new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(priceValue));
+        setChip('chip-price', currencyFormatter.format(priceValue));
       }
+      const estimatedValueInput = document.getElementById('estimated-value');
+      const estimatedValueOutput = document.getElementById('estimated-value-output');
+      const estimatedValueMin = document.getElementById('estimated-value-min');
+      const estimatedValueMax = document.getElementById('estimated-value-max');
+      if (Number.isFinite(priceValue) && priceValue > 0) {
+        const minEstimate = Math.floor(priceValue * 0.7 / 1000) * 1000;
+        const maxEstimate = Math.ceil(priceValue * 1.3 / 1000) * 1000;
+        const initialEstimate = Math.max(minEstimate, Math.min(maxEstimate, Math.round(priceValue / 1000) * 1000));
+        estimatedValueInput.min = String(minEstimate);
+        estimatedValueInput.max = String(maxEstimate);
+        estimatedValueInput.value = String(initialEstimate);
+        estimatedValueMin.textContent = currencyFormatter.format(minEstimate);
+        estimatedValueMax.textContent = currencyFormatter.format(maxEstimate);
+      } else {
+        estimatedValueInput.min = '1000';
+        estimatedValueInput.max = '1000000';
+        estimatedValueInput.value = '500000';
+        estimatedValueMin.textContent = currencyFormatter.format(1000);
+        estimatedValueMax.textContent = currencyFormatter.format(1000000);
+      }
+      const updateEstimatedValue = () => {
+        estimatedValueOutput.textContent = currencyFormatter.format(Number(estimatedValueInput.value));
+        estimatedValueInput.setAttribute('aria-valuetext', estimatedValueOutput.textContent);
+      };
+      estimatedValueInput.addEventListener('input', updateEstimatedValue);
+      updateEstimatedValue();
       if (propertyRooms) setChip('chip-rooms', propertyRooms + (propertyRooms.toLowerCase().includes('zimmer') ? '' : ' Zimmer'));
       if (propertyArea) setChip('chip-area', propertyArea + (propertyArea.toLowerCase().includes('m') ? '' : ' m²'));
       if (publicObjectNumber) {
@@ -853,7 +886,7 @@
           addLine(lines, 'Nächster Schritt', selectedValue('nextStep'));
           addLine(lines, 'Telefonnummer', document.getElementById('phone')?.value.trim());
         } else if (reason === 'price') {
-          addLine(lines, 'Genannter Preisrahmen', document.getElementById('estimated-value')?.value);
+          addLine(lines, 'Wertschätzung des Kunden', Number.isFinite(Number(document.getElementById('estimated-value')?.value)) ? currencyFormatter.format(Number(document.getElementById('estimated-value').value)) : '');
           addLine(lines, 'Finanzierung geklärt', document.getElementById('financing-confirmed')?.checked ? 'Ja' : 'Nein');
         } else if (reason === 'location') {
           addLine(lines, 'Gewünschte Orte', values('areas'));
