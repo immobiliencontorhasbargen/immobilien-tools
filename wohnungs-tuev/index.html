@@ -681,10 +681,10 @@
           </div>
 
           <div class="submit-row">
-            <button class="submit-button" type="submit">Rückmeldung senden</button>
+            <button class="submit-button" type="submit">E-Mail vorbereiten</button>
           </div>
-          <p class="privacy-note">Mit dem Absenden verwenden wir deine Angaben, um auf deine Rückmeldung zu reagieren und deine Suche besser einzuordnen. <a href="/datenschutz/">Datenschutzhinweise</a>.</p>
-          <p class="status error-status" id="submit-status" role="status" aria-live="polite" hidden></p>
+          <p class="privacy-note">Deine Angaben werden in eine vorbereitete E-Mail übernommen. Erst wenn du in deinem E-Mail-Programm auf „Senden“ drückst, geht sie an uns. <a href="/datenschutz/">Datenschutzhinweise</a>.</p>
+          <p class="status" id="submit-status" role="status" aria-live="polite" hidden></p>
         </form>
         <section class="thank-you" id="thank-you" aria-live="polite" hidden>
           <p class="eyebrow">Alles klar</p>
@@ -823,61 +823,59 @@
       });
 
       const status = document.getElementById('submit-status');
-      const thanks = document.getElementById('thank-you');
-      const FORM_ENDPOINT = '';
       const values = (name) => [...form.querySelectorAll('input[name="' + name + '"]:checked')].map((input) => input.value);
-      form.addEventListener('submit', async (event) => {
+      const selectedValue = (name) => form.querySelector('input[name="' + name + '"]:checked')?.value || '';
+      const addLine = (lines, label, value) => {
+        const text = Array.isArray(value) ? value.join(', ') : String(value ?? '').trim();
+        if (text) lines.push(label + ': ' + text);
+      };
+      form.addEventListener('submit', (event) => {
         event.preventDefault();
         status.hidden = true;
         if (!form.reportValidity()) return;
-        if (!FORM_ENDPOINT) {
-          status.textContent = 'Das hat gerade nicht geklappt. Antworte einfach direkt auf die Exposé-Mail – dann kommt deine Rückmeldung sicher an.';
-          status.hidden = false;
-          status.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          return;
+
+        const customerEmail = emailFromLink || emailVisible.value.trim();
+        const reasonInput = form.querySelector('input[name="reason"]:checked');
+        const reasonLabel = reasonInput?.closest('.choice')?.querySelector('.choice-text')?.textContent.trim() || reasonInput?.value || '';
+        const reason = reasonInput?.value || '';
+        const subject = 'Wohnungs-TÜV | ' + propertyName + ' | ' + (publicObjectNumber || 'Objektnummer fehlt');
+        const lines = ['Rückmeldung zum Wohnungs-TÜV', '', 'IMMOBILIE'];
+        addLine(lines, 'Objektname', propertyName);
+        addLine(lines, 'Externe Objektnummer', publicObjectNumber || 'Nicht angegeben');
+        addLine(lines, 'Ort', propertyLocation);
+        addLine(lines, 'Preis', propertyPrice ? (Number.isFinite(priceValue) && priceValue > 0 ? new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(priceValue) : propertyPrice) : '');
+        addLine(lines, 'Wohnfläche', propertyArea ? (propertyArea.toLowerCase().includes('m') ? propertyArea : propertyArea + ' m²') : '');
+        addLine(lines, 'Zimmer', propertyRooms ? (propertyRooms.toLowerCase().includes('zimmer') ? propertyRooms : propertyRooms + ' Zimmer') : '');
+        lines.push('', 'RÜCKMELDUNG');
+        addLine(lines, 'E-Mail-Adresse des Kunden', customerEmail);
+        addLine(lines, 'Antwort', reasonLabel);
+        if (reason === 'interested') {
+          addLine(lines, 'Nächster Schritt', selectedValue('nextStep'));
+          addLine(lines, 'Telefonnummer', document.getElementById('phone')?.value.trim());
+        } else if (reason === 'price') {
+          addLine(lines, 'Genannter Preisrahmen', document.getElementById('estimated-value')?.value);
+          addLine(lines, 'Finanzierung geklärt', document.getElementById('financing-confirmed')?.checked ? 'Ja' : 'Nein');
+        } else if (reason === 'location') {
+          addLine(lines, 'Gewünschte Orte', values('areas'));
+        } else if (reason === 'size') {
+          addLine(lines, 'Gewünschte Zimmerzahl', selectedValue('roomsWanted'));
+          addLine(lines, 'Gewünschte Wohnfläche', document.getElementById('area-wanted')?.value ? document.getElementById('area-wanted').value + ' m²' : '');
+        } else if (reason === 'condition') {
+          addLine(lines, 'Wichtige Ausstattung', values('features'));
+        } else if (reason === 'other') {
+          addLine(lines, 'Gesuchte Immobilienart', selectedValue('objectTypeWanted'));
+        } else if (reason === 'found') {
+          addLine(lines, 'Aus Verteiler nehmen', selectedValue('removeFromList'));
+        } else if (reason === 'paused') {
+          addLine(lines, 'In sechs Monaten wieder melden', selectedValue('remindInSixMonths'));
         }
-        const submitButton = form.querySelector('.submit-button');
-        submitButton.disabled = true;
-        const payload = {
-          objectId,
-          contactId,
-          email: emailFromLink || emailVisible.value.trim(),
-          linkToken: token,
-          objectNumber: publicObjectNumber,
-          propertyName,
-          reason: form.querySelector('input[name="reason"]:checked')?.value || '',
-          nextStep: form.querySelector('input[name="nextStep"]:checked')?.value || '',
-          phone: document.getElementById('phone').value.trim(),
-          estimatedValue: document.getElementById('estimated-value').value,
-          financingConfirmed: document.getElementById('financing-confirmed').checked,
-          locations: values('areas'),
-          roomsWanted: form.querySelector('input[name="roomsWanted"]:checked')?.value || '',
-          areaWanted: document.getElementById('area-wanted').value,
-          features: values('features'),
-          objectTypeWanted: form.querySelector('input[name="objectTypeWanted"]:checked')?.value || '',
-          removeFromList: form.querySelector('input[name="removeFromList"]:checked')?.value || '',
-          remindInSixMonths: form.querySelector('input[name="remindInSixMonths"]:checked')?.value || '',
-          note: document.getElementById('note').value.trim()
-        };
-        try {
-          const response = await fetch(FORM_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!response.ok) throw new Error('Submission failed');
-          const result = await response.json();
-          if (!result || result.ok !== true) throw new Error('Submission not confirmed');
-          form.hidden = true;
-          thanks.hidden = false;
-          thanks.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } catch (_) {
-          status.textContent = 'Das hat gerade nicht geklappt. Antworte einfach direkt auf die Exposé-Mail – dann kommt deine Rückmeldung sicher an.';
-          status.hidden = false;
-          status.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        } finally {
-          submitButton.disabled = false;
-        }
+        addLine(lines, 'Kommentar', document.getElementById('note')?.value.trim());
+
+        const mailto = 'mailto:anfragen@immobilien-kaiserbaeder.de?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+        status.textContent = 'Dein E-Mail-Programm sollte jetzt mit der vorbereiteten Nachricht aufgehen. Bitte prüfe sie und drücke dort auf „Senden“. Falls sich nichts öffnet, schicke deine Rückmeldung direkt an anfragen@immobilien-kaiserbaeder.de.';
+        status.hidden = false;
+        status.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        window.location.href = mailto;
       });
     })();
   </script>
